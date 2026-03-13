@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tool</title>
+    <style>
+        body { background: #000; color: #fff; font-family: monospace; padding: 20px; text-transform: uppercase; }
+        .container { max-width: 600px; margin: 0 auto; border: 2px solid #fff; padding: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { display: block; font-size: 11px; margin-bottom: 4px; color: #fff; }
+        input { width: 100%; background: #000; border: 1px solid #fff; color: #fff; padding: 10px; box-sizing: border-box; font-family: monospace; outline: none; }
+        input:focus { background: #111; }
+        button { width: 100%; background: #fff; color: #000; border: none; padding: 20px; cursor: pointer; font-weight: bold; font-family: monospace; font-size: 16px; margin-top: 20px; }
+        button:active { background: #aaa; }
+        textarea { width: 100%; height: 120px; background: #000; border: 1px solid #fff; color: #fff; margin-top: 20px; padding: 10px; box-sizing: border-box; word-break: break-all; font-family: monospace; resize: none; }
+        h1 { font-size: 20px; margin: 0 0 20px 0; border-bottom: 2px solid #fff; padding-bottom: 10px; }
+        .full { grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Created by nemesis</h1>
+    
+    <div class="grid">
+        <div class="field full">
+            <label>Scrap</label>
+            <input type="text" id="i_1" value="999999999,1000">
+        </div>
+        
+        <div class="field">
+            <label>Golden scrap</label>
+            <input type="number" id="i_2" value="15000000">
+        </div>
+
+        <div class="field">
+            <label>Stars</label>
+            <input type="number" id="i_3" value="15000">
+        </div>
+
+        <div class="field">
+            <label>Magnets</label>
+            <input type="number" id="i_4" value="500000">
+        </div>
+
+        <div class="field">
+            <label>Magnets collected</label>
+            <input type="number" id="i_5" value="154735">
+        </div>
+
+        <div class="field">
+            <label>Bricks</label>
+            <input type="text" id="i_6" value="13040585,0">
+        </div>
+
+        <div class="field">
+            <label>Upg level</label>
+            <input type="number" id="i_7" value="49">
+        </div>
+
+        <div class="field">
+            <label>Barrels total</label>
+            <input type="number" id="i_8" value="10458224">
+        </div>
+
+        <div class="field">
+            <label>Barrels prestige</label>
+            <input type="number" id="i_9" value="5425588">
+        </div>
+    </div>
+
+    <button onclick="run()">GENERATE SAVE</button>
+
+    <textarea id="out" spellcheck="false" readonly></textarea>
+</div>
+
+<script>
+    var map = {
+        s: ["vD", "Ej", "4h", "bI", "ec", "Ka", "rE", "Od", "lF", "pG", "O9", "ui", "sD", "zN", "iU", "gH", "tZ", "Qr", "gf", "nM", "gG", "tH", "qW", "zT", "Kj"],
+        z: ["hU", "oi", "Ed", "wV", "HD", "jF", "uZ", "rZ", "h0", "qF", "As", "Rt", "zU", "iK", "Vc", "Mn", "hj", "dD", "bV", "aR", "Bv", "rT", "zi", "Qn", "aE"],
+        n: [
+            ["o0", "h4", "sd", "GD", "Ft", "Kd", "oO", "zZ", "fG", "vQ"],
+            ["wJ", "bt", "FB", "7f", "j2", "Pd", "Oo", "oR", "sA", "NK"],
+            ["kl", "DS", "jA", "o4", "Th", "Uo", "Lk", "Zt", "Lb", "Xz"],
+            ["DH", "er", "3d", "tG", "0k", "dR", "Pn", "iP", "wS", "WB"],
+            ["aB", "uo", "i5", "pO", "Zi", "oC", "Tz", "Nm", "Sf", "Np"],
+            ["mB", "oP", "mn", "DF", "7H", "gh", "wQ", "0b", "cR", "wn"],
+            ["kS", "Ui", "RC", "bE", "nm", "eR", "qB", "wt", "mE", "cO"],
+            ["yg", "jK", "l6", "rV", "IK", "JK", "bN", "vB", "Io", "Qx"],
+            ["xi", "vW", "fH", "ZG", "8u", "Xt", "Nb", "Ua", "aG", "jB"]
+        ],
+        spec: {
+            ".": ["gO", "hT", "jP", "lO", "pR", "hA", "hg", "aa", "mm", "Ln"],
+            "#": ["ik", "zu", "kj", "uu", "Er", "zO", "Pl", "aW", "gJ", "Rb"],
+            ",": ["hJ", "jH", "4z", "ol", "kG", "oI", "gA", "RT", "ZU", "FV"],
+            "-": ["lo", "gF", "pY", "QB", "jt", "wr", "yx", "uz", "Tk", "aY"],
+            "/": ["OR", "tz", "Jk", "lP", "qD", "Jq", "Az", "Rk", "nw", "hz"],
+            "(": ["oK", "aX", "ww", "vv", "KK", "Zp", "mW", "EZ", "pK", "nT"],
+            ")": ["MJ", "nv", "AL", "QL", "gK", "ya", "Bg", "eM", "Lu", "LN"]
+        }
+    };
+
+    function encode(str) {
+        var out = "";
+        var c1 = 0, c2 = 0, c3 = 0;
+        for (var i = str.length - 1; i >= 0; i--) {
+            var x = str[i];
+            if (x === ';') { out += map.s[c1]; c1 = (c1 + 1) % 25; }
+            else if (x === '0') { out += map.z[c3]; c3 = (c3 + 1) % 25; }
+            else {
+                var d = parseInt(x);
+                if (d >= 1 && d <= 9) {
+                    out += map.n[d-1][c2];
+                } else if (map.spec[x]) {
+                    out += map.spec[x][c2];
+                }
+                c2 = (c2 + 1) % 10;
+            }
+        }
+        return out;
+    }
+
+    function run() {
+        var raw = "1;//156780366,91;254313924,93;254313924,93;286;383610;6;785;13040585,0;49;0;108;0;0;0;0;0;0;0;0;0;0;0;0;0;/6;10458224;0;76;154735;0;228875;147;21521;55978437;32703;76;40,60,46,33,13,47,58,31,58,16,5,48,3,42,43,13;1773397154929;0;2;387163272;0;0;0;0;0;0;0;0;0;0;0;0;0;/100,100,80,100,60,100,50,0,0,0,0,0,0,0,0;20,10,0,10,0,10,40,72,5,0,0,0,0,0,0;43,33,28,23,14,10,0,0,0,0,0,0,0,0,0;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;/1744993;4303161;0,0;0;5425588;1;10;0;0;0;0;0;0;0;0;0;0;0;0;/76;68;68;67;66;66;66;65;64;64;64;64;63;62;62;62;62;61;60;60;59;59;59;58;58;57;57;56;56;56;55;55;54;54;53;53;52;52;51;50;50;50;50;49;48;48;48;48;47;46;46;45;44;44;44;44;43;42;42;42;41;40;40;38;36;35;33;28;26;24;22;18;18;15;12;6;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;";
+        var p = raw.split(';');
+
+        var sc = document.getElementById("i_1").value;
+        p[1] = "//" + sc;
+        p[2] = sc;
+        p[3] = sc;
+        p[4] = document.getElementById("i_4").value;
+        p[8] = document.getElementById("i_6").value;
+        p[9] = document.getElementById("i_7").value;
+        p[26] = document.getElementById("i_8").value;
+        p[29] = document.getElementById("i_5").value;
+        p[59] = "/" + document.getElementById("i_2").value;
+        p[63] = document.getElementById("i_9").value;
+        p[65] = document.getElementById("i_3").value;
+
+        document.getElementById("out").value = encode(p.join(';'));
+    }
+</script>
+
+</body>
+</html>
